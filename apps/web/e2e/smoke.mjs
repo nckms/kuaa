@@ -59,11 +59,16 @@ try {
     await page.getByRole('button', { name: /ENEM/ }).first().click()
     await page.getByRole('button', { name: 'Começar diagnóstico' }).click()
     await page.waitForURL(/diagnostico/, { timeout: 20_000 })
+    // a URL muda antes de a tela do onboarding sair; espera a do diagnóstico aparecer
+    await page.getByRole('button', { name: 'Começar diagnóstico' }).waitFor({ state: 'detached', timeout: 20_000 })
   })
 
   await step('diagnóstico completo', async () => {
-    for (let i = 0; i < 80 && page.url().includes('diagnostico'); i++) {
+    for (let i = 0, empty = 0; i < 80 && page.url().includes('diagnostico'); i++) {
       const labels = await visibleButtons()
+      // tela ainda carregando (sem botões): espera até ~20 s antes de desistir
+      if (!labels.length && empty++ < 20) { await page.waitForTimeout(1000); i--; continue }
+      empty = 0
       const next = labels.find((l) => /^(Iniciar questões|Confirmar|Responder|Próxima|Continuar|Ver resultado|Finalizar|Ver minha trilha|Ir para)/i.test(l))
       if (next) { await page.getByRole('button', { name: next, exact: true }).first().click(); await page.waitForTimeout(1800); continue }
       const option = page.locator('button[aria-pressed="false"]').first()
