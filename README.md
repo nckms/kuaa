@@ -2,7 +2,30 @@
 
 Plataforma de preparação para ENEM, FUVEST e UNICAMP, com plano gratuito e assinatura Kuaa Plus. Nasceu como TCC do curso Técnico em Desenvolvimento de Sistemas (ETEC Dr. Júlio Cardoso).
 
+**🔗 No ar:** [kuaa-web.vercel.app](https://kuaa-web.vercel.app)
+
 O que o sistema faz, em uma frase: um diagnóstico inicial e **regras de desempenho** escolhem o próximo tópico e a dificuldade das questões; as questões são **geradas por IA (Gemini) com exemplos few-shot** ou, se a IA falhar, vêm de uma **reserva autoral curada**. O detalhamento, com evidências e limitações, está em [`docs/entrega-tcc.md`](docs/entrega-tcc.md).
+
+## Destaques
+
+- **Trilha adaptativa:** diagnóstico inicial e regras de desempenho decidem o próximo tópico e a dificuldade.
+- **IA com plano B:** questões e tutor (Sabiá) via Google Gemini; se a IA falha ou passa de 8 s, o sistema cai para um acervo curado de 236 questões, sem travar o aluno.
+- **Simulados, ranking, redação e 2ª fase dissertativa**, com ranking que não expõe o nome completo de outros alunos (LGPD).
+- **Assinatura real:** Stripe Billing com Pix Automático ou cartão, webhook assinado e cotas por plano calculadas no horário de Brasília.
+- **PWA instalável** com lembrete diário por Web Push para quem não estudou no dia.
+- **LGPD:** exportação e exclusão de conta pelo próprio usuário.
+- **Testes de integração** (Vitest + Supertest) contra PostgreSQL real, com trava que recusa rodar fora de um banco `_test`.
+
+## Arquitetura
+
+Monorepo npm com dois apps em TypeScript:
+
+- `apps/api` — API REST em Express, organizada por módulos de domínio (`auth`, `trail`, `quiz`, `simulado`, `essays`, `billing`, `ranking`, `engagement`…), validação com Zod e Prisma sobre PostgreSQL. Roda em Docker no Railway.
+- `apps/web` — SPA em React + Vite com TanStack Query e Zustand, publicada na Vercel com proxy same-origin `/api/*` para a API (cookies sem dor de CORS).
+
+## Equipe
+
+Projeto de TCC do curso Técnico em Desenvolvimento de Sistemas da ETEC Dr. Júlio Cardoso, feito por **Nicolas Martins da Silva** ([@nckms](https://github.com/nckms)), Murilo Henrique, Mateus Campanari e Pedro Silva. Após a entrega, Nicolas continua evoluindo o Kuaa como produto.
 
 ## Stack real
 
